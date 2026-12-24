@@ -142,4 +142,4 @@ that static headers must be configured instead of failing later with an opaque 4
 
 ## License
 
-MIT
+[MITNC-1.0](LICENSE)

@@ -1,5 +1,7 @@
 # mcp-sentinel
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 A **sentinel** between an AI agent and MCP servers — polling long-running tasks on the agent's behalf so that token-costly status loops never enter the LLM inference path.
 
 This is a **monorepo**: a harness-agnostic core (`@gcszhn/mcp-sentinel-core`) plus one thin plugin package per agent host.
@@ -354,4 +356,5 @@ packages/
 
 ## License
 
-MIT
+[MITNC-1.0](LICENSE) — a source-available license, not an OSI-approved
+open-source license.

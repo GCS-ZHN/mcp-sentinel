@@ -77,4 +77,4 @@ See the repository root `README.md` for the full operator and path syntax.
 
 ## License
 
-MIT
+[MITNC-1.0](LICENSE)
