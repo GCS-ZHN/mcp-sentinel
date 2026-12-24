@@ -20,7 +20,7 @@
     "prettier": "^3.4.2",
     "typescript": "^5.7.3"
   },
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/GCS-ZHN/mcp-sentinel.git"
