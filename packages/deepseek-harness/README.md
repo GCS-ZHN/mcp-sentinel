@@ -9,10 +9,10 @@ This package is the DeepSeek Harness adapter for `@gcszhn/mcp-sentinel-core`.
 
 ## Install
 
-Requires **DeepSeek Harness 0.2.2 or newer in the 0.2.x line**
-(`engines.dsh: >=0.2.2-rc.1 <0.3.0`). 0.2.2 introduced the batched
-`ctx.tools.execute` call shape this adapter uses (earlier 0.2.x releases expose
-the single-call shape); `1.4.0` is the last release for older DSH runtimes.
+Requires **DeepSeek Harness 0.4.x** (`engines.dsh: ^0.4.0-rc.1`, minimum tested
+release `0.4.0-rc.1`). DSH 0.4 moved plugin LLM type-map augmentations to
+`@deepseek-ai/dsh-llm/types`, and this adapter now declares its message source
+there. `1.6.0` is the last release for DSH 0.2.x; DSH 0.3.x was never supported.
 
 Install into a profile with the `dsh` CLI:
 
@@ -57,7 +57,7 @@ normalization, so dotted or long MCP tool names still resolve instead of failing
 as `UNKNOWN_TOOL`. Anything you already bridged with `dsh-mcp-client` is
 immediately pollable — no extra step.
 
-On DSH 0.2.2+ the plugin submits one raw `tool-call` block to
+On DSH 0.4.x the plugin submits one raw `tool-call` block to
 `ctx.tools.execute({ calls, signal, agent })` and reads the settled batch
 result. The adapter chooses the agent per call:
 

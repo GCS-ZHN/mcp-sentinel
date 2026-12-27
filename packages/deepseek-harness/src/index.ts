@@ -22,7 +22,7 @@ import { defineTool } from "@deepseek-ai/dsh-tools";
 import type { ToolBatchInput, ToolBatchResult, ToolExecutionResult } from "@deepseek-ai/dsh-tools";
 import type { Agent } from "@deepseek-ai/dsh-agent";
 import { ToolCallId, boundContextSummary, createUserMessage } from "@deepseek-ai/dsh-llm";
-import type { ContextFormed } from "@deepseek-ai/dsh-llm";
+import type { ContextFormed } from "@deepseek-ai/dsh-llm/types";
 import { SessionId } from "@deepseek-ai/dsh-session";
 import {
   ACTION_DESCRIPTION,
@@ -67,9 +67,9 @@ export const name = "mcp-sentinel";
 /** Services required by this plugin: the agent registry and the tool registry. */
 export const inject = ["agents", "tools"];
 
-// Harness 0.2.x has no shared catch-all source kind; each producer declares
-// its own. The completion notice is a one-off account of the sentinel resolving.
-declare module "@deepseek-ai/dsh-llm" {
+// DSH has no shared catch-all source kind; each producer declares its own.
+// The completion notice is a one-off account of the sentinel resolving.
+declare module "@deepseek-ai/dsh-llm/types" {
   interface MessageSourceMap {
     "mcp-sentinel": { kind: "mcp-sentinel" } & ContextFormed;
   }
@@ -105,7 +105,7 @@ export function extractToolResult(result: ToolExecutionResult): unknown {
 }
 
 /**
- * Extract the single sentinel call from a Harness 0.2.x execution batch.
+ * Extract the single sentinel call from a DeepSeek Harness execution batch.
  *
  * `ctx.tools.execute` now accepts a raw call batch and returns one settled
  * outcome per call. The sentinel always submits exactly one call, so an empty

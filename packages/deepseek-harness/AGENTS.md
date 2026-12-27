@@ -24,15 +24,15 @@ versioning, CI, and the project-wide tool/testing standards.
 
 ## Supported DSH versions
 
-- `engines.dsh` is `>=0.2.2-rc.1 <0.3.0`; installation and profile startup use
-  that range alone (DSH ignores the `@deepseek-ai/dsh-*` peers when
-  `engines.dsh` exists).
-- The floor is `0.2.2-rc.1` because that release introduced the raw-call batch
-  shape of `ctx.tools.execute` (`{ calls, signal, agent?, ... }`). Earlier
-  `0.1.x` and `0.2.0`/`0.2.1` releases expose the single-call
-  `execute({ callId, name, arguments, signal })` shape and cannot run this
-  adapter; `1.4.0` remains their last compatible release.
-- The declared peers (`^0.2.2-rc.1`, cordis `^4.1.0`) keep pnpm resolution
+- `engines.dsh` is `^0.4.0-rc.1`; installation and profile startup use that
+  range alone (DSH ignores the `@deepseek-ai/dsh-*` peers when `engines.dsh`
+  exists).
+- The floor is `0.4.0-rc.1`, the DSH release verified for this adapter. DSH 0.4
+  moved LLM type-map augmentations from the package root to
+  `@deepseek-ai/dsh-llm/types`; the adapter declares its message source there.
+  `1.6.0` is the last release for DSH 0.2.x, which used the previous
+  `>=0.2.2-rc.1 <0.3.0` range. DSH 0.3.x was never supported.
+- The declared peers (`^0.4.0-rc.1`, cordis `^4.3.0`) keep Bun resolution
   aligned with that range. Do not widen `engines.dsh` without testing the API
   floor.
 
@@ -90,7 +90,7 @@ execute }))` from `@deepseek-ai/dsh-tools`.
   the bridge normalizes it and appends a 12-hex SHA-256 suffix; `mcpToolName()`
   in `src/index.ts` mirrors that function so the sentinel addresses the exact
   registered name.
-- Tool invocation (0.2.2+): `ctx.tools.execute({ calls, signal, agent? })`
+- Tool invocation: `ctx.tools.execute({ calls, signal, agent? })`
   returns a `ToolBatchResult`; the sentinel submits exactly one `tool-call`
   block and reads `results[0].result`. `makeDshInvoker` resolves the originating
   agent from the core's optional `context.sessionID` and then decides whether to
@@ -99,18 +99,20 @@ execute }))` from `@deepseek-ai/dsh-tools`.
   `agent.followup(createUserMessage(...))`; `ctx.agents.get(SessionId(...))`
   resolves the agent by its session id. (`followup` — not
   `inject`/`steer`/`send` — is used because it queues an ordinary turn and wakes
-  the driver.) There is no shared `plugin` source kind in 0.2.x; declare your
-  own merge-extensible kind:
+  the driver.) There is no shared `plugin` source kind in DSH; declare your own
+  merge-extensible kind on the types entry point:
 
   ```ts
-  declare module "@deepseek-ai/dsh-llm" {
+  declare module "@deepseek-ai/dsh-llm/types" {
     interface MessageSourceMap {
       "mcp-sentinel": { kind: "mcp-sentinel" } & ContextFormed;
     }
   }
   ```
 
-  Use `form: "notice"` with a `boundContextSummary(...)` summary.
+  Use `form: "notice"` with a `boundContextSummary(...)` summary. Runtime
+  imports such as `createUserMessage` stay on `@deepseek-ai/dsh-llm`; only the
+  type-map augmentation moves to `@deepseek-ai/dsh-llm/types`.
 
 - Install: ship a `dsh.bundle` manifest (`dsh.bundle.patch` →
   `cordis.patch.yml`), then `dsh plugin --profile <name> add <pkg>`.
@@ -132,14 +134,14 @@ execute }))` from `@deepseek-ai/dsh-tools`.
     "$DSH_INSTALL_DIR/lib/bin.js" --profile <test> --patch <overlay>
   ```
 
-  This exercises the real 0.2.2 runtime (including completion notices) while
+  This exercises the real DSH 0.4.0-rc.1 runtime (including completion notices) while
   leaving `~/.dsh` untouched.
 
 ## Published peer-dependency versions
 
-- `@deepseek-ai/cordis` — `^4.1.0`
-- `@deepseek-ai/dsh-tools` — `^0.2.2-rc.1`
+- `@deepseek-ai/cordis` — `^4.3.0`
+- `@deepseek-ai/dsh-tools` — `^0.4.0-rc.1`
 - `@deepseek-ai/dsh-agent`, `@deepseek-ai/dsh-llm`, `@deepseek-ai/dsh-session` —
-  `^0.2.2-rc.1`
+  `^0.4.0-rc.1`
 - `@deepseek-ai/schemastery` — transitive (via `dsh-tools`/`cordis`); not a
   declared dependency of this package.
